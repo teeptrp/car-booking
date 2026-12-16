@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สรุปยอดจองรถ</title>
+<meta name="description" content="ตารางยอดจองรถ ข้อมูลล่าสุดจากชีต เปิดดูในโทรศัพท์ได้เลย">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light only">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="สรุปยอดจองรถ">
+<meta property="og:title" content="สรุปยอดจองรถ">
+<meta property="og:description" content="ตารางยอดจองรถ ข้อมูลล่าสุดจากชีต เปิดดูในโทรศัพท์ได้เลย">
+<meta property="og:image" content="https://teeptrp.github.io/car-booking/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ตารางยอดจองรถ แสดงรถ สี และสถานะ">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light only;--ink:#000;--soft:#444;--line:#000;--head:#ececec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.4 Sarabun,Tahoma,Thonburi,"Noto Sans Thai Looped","Noto Sans Thai",sans-serif;-webkit-text-size-adjust:100%}
+main,.page{max-width:1300px;margin:0 auto;padding:14px 6px 40px}
+h1,h2,p{margin:0}
+h1{font-size:24px;line-height:1.3;font-weight:700;text-align:center}
+.who{font-size:18px;text-align:center}
+.time{font-size:16px;color:var(--soft);text-align:center;margin-bottom:12px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+:is(button,a,input):focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+[hidden]{display:none!important}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.sum button{display:flex;gap:10px;align-items:center;min-height:54px;padding:4px 10px;border:1px solid var(--line);font-size:17px;font-weight:600;line-height:1.2}
+.sum b{font-size:30px;line-height:1}
+.sum button[aria-pressed=true]{outline:3px solid #000;outline-offset:-3px}
+.f0{background:#ffdcdc}.f1{background:#fff0bd}.f2{background:#d3f0da}.f3{background:#e6e8eb}.f4{background:#cfcfcf}
+.only{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 10px;font-size:18px}
+.only button,.big{min-height:50px;padding:0 18px;border:2px solid #000;font-weight:700;text-align:center}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;border:solid var(--line);border-width:1px 0 0 1px;font-variant-numeric:tabular-nums}
+th,td{border:solid var(--line);border-width:0 1px 1px 0;padding:7px 5px;text-align:center;vertical-align:middle;overflow-wrap:break-word}
+th{position:sticky;top:0;z-index:1;background:var(--head);font-weight:700;font-size:17px}
+tbody{cursor:pointer}
+tbody tr:last-child td{border-bottom-width:2px}
+tbody tr:first-child td:first-child{white-space:nowrap;padding-inline:1px}
+td.n{text-align:start}
+td.n button{display:block;width:100%;font-size:19px;font-weight:700;line-height:1.35}
+td.n span{display:block}
+td.x{text-align:start;font-size:17px;padding:6px 8px 9px}
+td.x div{display:flex;flex-wrap:wrap;gap:0 18px}
+td.x strong{display:block;font-size:18px;font-weight:600}
+td.m{font-size:clamp(15px,4.4vw,18px)}
+tfoot td{font-weight:700;font-size:19px;background:var(--head);padding-block:10px}
+tbody.new td{animation:new 5s}
+@keyframes new{0%,60%{background:#fff27a}}
+col.a{width:8%}col.b{width:32%}col.c{width:26%}col.d{width:18%}col.e{width:16%}
+.big{display:block;width:100%;max-width:420px;margin:20px auto 0;min-height:56px;font-size:19px}
+.msg{border:2px solid #000;background:#fff0bd;padding:12px 14px;margin:12px auto;max-width:640px;font-size:18px}
+dialog{width:calc(100% - 20px);max-width:520px;margin:auto;border:2px solid #000;padding:16px;background:#fff;color:#000;max-height:94vh;overflow:auto;font-size:20px}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:25px;line-height:1.3;margin-bottom:10px;outline:0}
+dialog table{table-layout:auto}
+dialog th{position:static;width:112px;text-align:start;padding-inline:9px;font-size:18px}
+dialog td{text-align:start;padding-inline:9px;font-weight:600}
+dialog tr:last-child td{border-bottom-width:1px}
+.tel{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:14px;background:#0b6b35;color:#fff;font-size:22px;font-weight:700;text-decoration:none}
+.page label{display:block;font-weight:700;margin:16px 0 6px}
+.page input{font:inherit;width:100%;min-height:54px;padding:0 12px;border:2px solid #000}
+@media(min-width:900px){
+main{padding-inline:20px}
+h1{font-size:30px}
+.sum{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+table{table-layout:auto}
+#wrap th,#wrap td{font-size:17px}
+#wrap td.n button{font-size:17px}
+.nw{white-space:nowrap}
+#wrap td.l{text-align:start}
+tbody tr:last-child td{border-bottom-width:1px}
+}
+@media(prefers-reduced-motion:reduce){tbody.new td{animation:none;background:#fff27a}}
+</style>
+</head>
+<body>
+<p class="msg" id="msg" role="status">กำลังโหลดข้อมูล รอสักครู่</p>
+<main id="app" hidden>
+ <p class="who" id="who"></p>
+ <h1 id="title"></h1>
+ <p class="time" id="time"></p>
+ <div class="sum" id="sum" role="group" aria-label="เลือกดูตามสถานะ"></div>
+ <div class="only" id="only" hidden><span id="onlyText"></span><button type="button" id="allBtn">ดูทั้งหมด</button></div>
+ <div id="wrap"></div>
+ <button type="button" class="big" id="re">โหลดข้อมูลใหม่</button>
+</main>
+<dialog id="dlg" aria-labelledby="dlgName"></dialog>
+<div class="page" id="ask" hidden>
+ <h1>ลิงก์ไม่ครบ</h1>
+ <p>ให้กดลิงก์เต็มที่ได้รับทาง LINE อีกครั้ง หรือวางลิงก์ Google ชีตที่เปิดแชร์ไว้ด้านล่าง</p>
+ <label for="url">ลิงก์ Google ชีต</label><input id="url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."><button type="button" class="big" id="go">เปิดตาราง</button>
+</div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k !== null && k !== '')); return e; };
+const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const STAGES = [['nofin', 'ยังไม่ได้ไฟแนนซ์'], ['work', 'กำลังดำเนินการ'], ['date', 'นัดรับรถแล้ว'], ['done', 'รับรถแล้ว'], ['cancel', 'ยกเลิก']];
+const NAME = Object.fromEntries(STAGES), tint = (k) => 'f' + STAGES.findIndex(([s]) => s === k);
+const wide = matchMedia('(min-width:900px)');
+let cars = [], stage = '', id = '', busy = false, was = null;
+
+// ---- read the sheet ----
+const csv = (t) => { const out = [[]]; let c = '', quoted = false; for (let i = 0; i < t.length; i++) { const x = t[i]; if (quoted) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else quoted = false; } else c += x; } else if (x === '"') quoted = true; else if (x === ',') { out[out.length - 1].push(c); c = ''; } else if (x === '\n') { out[out.length - 1].push(c); c = ''; out.push([]); } else if (x !== '\r') c += x; } out[out.length - 1].push(c); return out; };
+const clean = (s) => String(s ?? '').trim().replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g, '$1').replace(/เช็น/g, 'เซ็น').replace(/อนุม้ติ/g, 'อนุมัติ').replace(/\s+/g, ' ');
+const date = (s) => {
+  const m = /(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})/.exec(s); if (!m) return null;
+  let y = Number(m[3]); if (y >= 1943 && y < 2000) y %= 100; y = y < 100 ? y + 1957 : y > 2400 ? y - 543 : y;
+  const d = new Date(y, m[2] - 1, m[1]); return d.getMonth() === m[2] - 1 ? d : null;
+};
+const read = (text) => {
+  const rows = csv(text), at = rows.findIndex((r) => r.some((c) => c.includes('ชื่อ')) && r.some((c) => c.includes('เบอร์')));
+  if (at < 0) throw new Error('head');
+  const head = rows[at].map(clean), col = (...w) => head.findIndex((x) => w.some((k) => x.startsWith(k)));
+  const C = {no: col('ลำดับ'), name: col('ชื่อ'), phone: col('เบอร์'), booked: col('วันที่จอง', 'วันจอง'), money: col('จำนวนเงิน', 'เงินจอง'), model: col('รุ่น'), color: col('สี'), finance: col('อนุมัติ'), source: col('ที่มา'), pickup: col('วันที่รับรถ', 'วันรับรถ'), cancel: col('ยกเลิก'), note: col('หมายเหตุ')};
+  const top = rows.slice(0, at).flat().map(clean).filter(Boolean), isTitle = (t) => t.includes('เดือน') || t.includes('สรุป');
+  const list = rows.slice(at + 1).map((r) => Object.fromEntries(Object.keys(C).map((k) => [k, clean(r[C[k]])]))).filter((c) => c.name);
+  list.forEach((c, i) => { c.no = c.no || String(i + 1); c.amount = Number(c.money.replace(/[^\d.]/g, '')) || 0; c.stage = c.cancel ? 'cancel' : c.note.includes('รับรถแล้ว') ? 'done' : c.pickup ? 'date' : c.finance ? 'work' : 'nofin'; });
+  return {list, title: top.find(isTitle) ?? 'สรุปยอดจองรถ', who: top.find((t) => !isTitle(t)) ?? ''};
+};
+
+// ---- draw ----
+const button = (cls, fn, ...kids) => { const b = h('button', cls, ...kids); b.type = 'button'; b.onclick = fn; return b; };
+const span = (n, e) => { e.colSpan = n; return e; };
+const two = (n) => { const i = n.indexOf(' '); return i < 0 ? [n] : [h('span', '', n.slice(0, i)), h('span', '', n.slice(i + 1))]; };
+const due = (t) => { const d = date(t); if (!d) return [t || '-']; const s = d.getDate() + ' ' + MON[d.getMonth()]; return d.getFullYear() === new Date().getFullYear() ? [s] : [s, h('br'), String(d.getFullYear() + 543)]; };
+const money = (c) => (c.money ? c.amount.toLocaleString('en-US') : '');
+const open = (c) => {
+  const name = h('h2', '', c.name), tel = c.phone.replace(/[^\d+]/g, ''), a = h('a', 'tel', 'โทร ' + c.phone); a.href = 'tel:' + tel; name.id = 'dlgName'; name.tabIndex = -1; name.autofocus = true;
+  const line = ([k, v]) => { const t = h('th', '', k); t.scope = 'row'; return h('tr', '', t, h('td', k === 'อนุมัติ' ? tint(c.stage) : '', v)); };
+  $('#dlg').replaceChildren(name, h('table', '', h('tbody', '', ...[['สถานะ', NAME[c.stage]], ['วันที่จอง', c.booked], ['จำนวนเงิน', money(c)], ['รุ่น', c.model], ['สี', c.color], ['อนุมัติ', c.finance], ['ที่มา', c.source], ['วันที่รับรถ', c.pickup], ['ยกเลิก', c.cancel], ['หมายเหตุ', c.note]].filter(([, v]) => v).map(line))), tel ? a : '', button('big', () => $('#dlg').close(), 'ปิด'));
+  $('#dlg').showModal(); $('#dlg').scrollTop = 0;
+};
+const draw = () => {
+  $('#sum').replaceChildren(...STAGES.map(([k, n]) => [k, n, cars.filter((c) => c.stage === k).length]).filter(([k, , n]) => n || k !== 'cancel').map(([k, n, l]) => { const b = button(tint(k), () => { stage = stage === k ? '' : k; draw(); }, h('b', '', String(l)), n); b.setAttribute('aria-pressed', String(stage === k)); return b; }));
+  $('#only').hidden = !stage; $('#onlyText').textContent = stage ? 'ดูเฉพาะ: ' + NAME[stage] : '';
+  const list = cars.filter((c) => !stage || c.stage === stage), live = list.filter((c) => c.stage !== 'cancel'), sum = live.reduce((a, c) => a + c.amount, 0).toLocaleString('en-US'), full = wide.matches;
+  const heads = full ? ['ลำดับ', 'ชื่อ - สกุล', 'เบอร์', 'วันที่จอง', 'จำนวนเงิน', 'รุ่น', 'สี', 'อนุมัติ', 'ที่มา', 'วันที่รับรถ', 'ยกเลิก', 'หมายเหตุ'] : ['ที่', 'ชื่อ - สกุล', 'รุ่น / สี', 'อนุมัติ', 'รับรถ'];
+  const t = h('table', '', full ? '' : h('colgroup', '', ...['a', 'b', 'c', 'd', 'e'].map((x) => h('col', x))), h('thead', '', h('tr', '', ...heads.map((x) => { const e = h('th', '', x); e.scope = 'col'; return e; }))));
+  const td = (cls, ...k) => h('td', cls, ...k);
+  list.forEach((c) => {
+    const who = button('', (e) => { e.stopPropagation(); open(c); }, ...(full ? [c.name] : two(c.name))); who.setAttribute('aria-label', c.name);
+    const facts = [c.booked && 'จอง ' + c.booked, c.money && 'เงินจอง ' + money(c), c.source && 'ที่มา ' + c.source].filter(Boolean).map((x) => h('span', '', x));
+    const b = full ? h('tbody', '', h('tr', '', td('', c.no), td('n nw', who), td('nw', c.phone), td('nw', c.booked), td('', money(c)), td('nw', c.model), td('nw', c.color), td(tint(c.stage), c.finance), td('nw', c.source), td('nw', c.pickup), td('', c.cancel), td('l', c.note)))
+      : h('tbody', '', h('tr', '', td('', c.no), td('n', who), td('m', c.model, c.model && c.color ? h('br') : '', c.color), td('m ' + tint(c.stage), c.finance.replace(/\s*\/\s*/g, ' / ') || '-'), td('m', ...due(c.pickup))), h('tr', '', span(5, td('x', h('div', '', ...facts), c.note ? h('strong', '', c.note) : ''))));
+    b.onclick = () => open(c); if (was && was.get(c.name + c.phone) !== JSON.stringify(c)) b.className = 'new';
+    t.append(b);
+  });
+  t.append(h('tfoot', '', full ? h('tr', '', span(4, td('', 'รวม ' + live.length + ' คัน')), td('', sum), span(7, td(''))) : h('tr', '', span(2, td('', 'รวม ' + live.length + ' คัน')), span(3, td('', 'เงินจอง ' + sum + ' บาท')))));
+  $('#wrap').replaceChildren(t);
+};
+
+// ---- load ----
+const say = (t) => { $('#msg').textContent = t; $('#msg').hidden = !t; };
+const load = async () => {
+  if (busy || !id) return; busy = true; $('#re').disabled = true; $('#re').textContent = 'กำลังโหลด...';
+  try {
+    const r = await fetch('https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv', {cache: 'no-store', credentials: 'omit'});
+    if (!r.ok) throw new Error('http');
+    const d = read(await r.text()), now = new Date(), changed = JSON.stringify(d.list) !== JSON.stringify(cars);
+    was = cars.length ? new Map(cars.map((c) => [c.name + c.phone, JSON.stringify(c)])) : null; cars = d.list;
+    $('#title').textContent = document.title = d.title; $('#who').textContent = d.who;
+    $('#time').textContent = 'ข้อมูลล่าสุด ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' น.';
+    if (changed || !$('#wrap table')) draw(); was = null; $('#app').hidden = false; say('');
+  } catch (e) {
+    say(e.message === 'head' ? 'เปิดชีตได้ แต่ไม่พบหัวตาราง "ชื่อ" และ "เบอร์" กรุณาตรวจหัวตารางในชีต' : cars.length ? 'ดึงข้อมูลใหม่ไม่ได้ ตารางนี้เป็นข้อมูลรอบก่อน กรุณาตรวจอินเทอร์เน็ต' : 'เปิดตารางไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วเปิดลิงก์ใหม่ ถ้ายังไม่ได้ แปลว่าชีตอาจปิดแชร์อยู่');
+  }
+  busy = false; $('#re').disabled = false; $('#re').textContent = 'โหลดข้อมูลใหม่';
+};
+const start = () => {
+  const s = location.hash.slice(1); id = /^[\w-]{25,80}$/.test(s) ? s : ''; cars = []; stage = ''; $('#wrap').replaceChildren(); $('#app').hidden = true; $('#ask').hidden = !!id;
+  say(id ? 'กำลังโหลดข้อมูล รอสักครู่' : ''); load();
+};
+$('#re').onclick = load; $('#allBtn').onclick = () => { stage = ''; draw(); }; $('#dlg').onclick = (e) => { if (e.target === $('#dlg')) $('#dlg').close(); };
+$('#go').onclick = () => { const m = /\/d\/([\w-]{25,80})/.exec($('#url').value); if (m) location.hash = m[1]; else say('ลิงก์ไม่ถูกต้อง ให้คัดลอกลิงก์จากปุ่มแชร์ใน Google ชีต'); };
+wide.addEventListener('change', () => { if (cars.length) draw(); }); addEventListener('hashchange', start);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); setInterval(() => { if (!document.hidden) load(); }, 45000);
+start();
+}
+</script>
+</body>
+</html>
