@@ -11,8 +11,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="สรุปยอดจองรถ">
 <meta property="og:title" content="สรุปยอดจองรถ">
-<meta property="og:description" content="จองทั้งหมด 13 คัน ปล่อยแล้ว 1 นัดรับรถแล้ว 3 กำลังดำเนินการ 5 ยังไม่ได้ไฟแนนซ์ 4 (ข้อมูล 16 ธ.ค. 69)">
-<meta property="og:image" content="https://teeptrp.github.io/car-booking/preview.png?t=2612161606">
+<meta property="og:description" content="จองทั้งหมด 13 · ปล่อยรถแล้ว 1 · มีรถ รอปล่อย 2 · รอรถ รอปล่อย 1 · กำลังดำเนินการ 5 · ยังไม่ได้ไฟแนนซ์ 4 (ข้อมูล 16 ธ.ค. 69)">
+<meta property="og:image" content="https://teeptrp.github.io/car-booking/preview.png?t=2612161622">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -39,11 +39,10 @@ h1{grid-column:1/-1;font-size:22px;line-height:1.3;font-weight:700;text-align:ce
 button{font:inherit;color:inherit;background:#fff;border:2px solid #000;font-weight:700;min-height:48px;padding:0 14px;cursor:pointer;text-align:center}
 #size{font-size:17px;grid-row:2/4;grid-column:2}
 :is(button,a,input):focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
-.stat{display:grid;grid-template-columns:repeat(6,1fr);border:solid #000;border-width:1px 0 0 1px;margin-bottom:10px}
-.stat div{grid-column:span 2;border:solid #000;border-width:0 1px 1px 0;padding:5px 3px 7px;text-align:center;font-size:15px;font-weight:600;line-height:1.2}
-.stat div:nth-child(-n+2){grid-column:span 3;font-size:18px}
-.stat b{display:block;font-size:30px;line-height:1.15}
-.stat div:nth-child(-n+2) b{font-size:40px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);border:solid #000;border-width:1px 0 0 1px;margin-bottom:10px}
+.stat div{border:solid #000;border-width:0 1px 1px 0;padding:5px 3px 7px;text-align:center;font-size:15px;font-weight:600;line-height:1.2}
+.stat div:nth-child(7){grid-column:1/-1}
+.stat b{display:block;font-size:34px;line-height:1.15}
 #pic{overflow:auto;-webkit-overflow-scrolling:touch}
 #sheet{overflow:hidden;margin:0 auto}
 #sheet table{--b:1px;transform-origin:0 0;border-collapse:separate;border-spacing:0;border:solid #000;border-width:var(--b) 0 0 var(--b);font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
@@ -72,8 +71,8 @@ dialog td{font-weight:600}
 @media(min-width:600px){
 .turn{display:none}
 .stat{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
-.stat div,.stat div:nth-child(-n+2){grid-column:auto;font-size:17px}
-.stat b,.stat div:nth-child(-n+2) b{font-size:32px}
+.stat div,.stat div:nth-child(7){grid-column:auto;font-size:16px}
+.stat b{font-size:32px}
 main{padding:8px 10px 28px}
 .top{grid-template-columns:1fr auto 1fr}
 h1{grid-column:2;grid-row:1/3;font-size:24px}
@@ -105,7 +104,7 @@ h1{grid-column:2;grid-row:1/3;font-size:24px}
 const $ = (s) => document.querySelector(s);
 const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k !== null && k !== '')); return e; };
 const COLS = [['no', 'ลำดับ', 'nw'], ['name', 'ชื่อ - สกุล', 'l'], ['phone', 'เบอร์', ''], ['booked', 'วันที่จอง', 'nw'], ['money', 'จำนวนเงิน', 'nw'], ['model', 'รุ่น', ''], ['color', 'สี', ''], ['finance', 'อนุมัติ', ''], ['source', 'ที่มา', 'nw'], ['pickup', 'วันที่รับรถ', 'nw'], ['cancel', 'ยกเลิก', ''], ['note', 'หมายเหตุ', 'l']];
-let cars = [], id = '', busy = false, was = null, large = false, fitted = 0;
+let cars = [], id = '', busy = false, was = null, large = false, fitted = 0, painted = false;
 
 // ---- read the sheet: text from the CSV, cell colours from the XLSX ----
 const csv = (t) => { const out = [[]]; let c = '', quoted = false; for (let i = 0; i < t.length; i++) { const x = t[i]; if (quoted) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else quoted = false; } else c += x; } else if (x === '"') quoted = true; else if (x === ',') { out[out.length - 1].push(c); c = ''; } else if (x === '\n') { out[out.length - 1].push(c); c = ''; out.push([]); } else if (x !== '\r') c += x; } out[out.length - 1].push(c); return out; };
@@ -139,18 +138,22 @@ const read = (text, paint) => {
 };
 
 // ---- draw ----
-const status = (c) => c.cancel ? 'cancel' : /(รับ|ปล่อย|ส่งมอบ)(รถ)?แล้ว/.test(c.note) ? 'done' : c.pickup ? 'date' : c.finance ? 'work' : 'nofin';
-const stats = () => {
-  const n = (k) => cars.filter((c) => status(c) === k).length, gone = n('cancel');
-  return [['จองทั้งหมด', cars.length - gone, ''], ['ปล่อยแล้ว', n('done'), '#ff0000'], ['นัดรับรถแล้ว', n('date'), '#ffff00'], ['กำลังดำเนินการ', n('work'), ''], ['ยังไม่ได้ไฟแนนซ์', n('nofin'), ''], ...(gone ? [['ยกเลิก', gone, '#d9d9d9']] : [])];
+// The row colour in the sheet is the status: red = released, strong yellow = car here, pale yellow = waiting for the car.
+const tone = (f) => {
+  if (!f) return ''; const [r, g, b] = f.slice(1).match(/../g).map((x) => parseInt(x, 16) / 255), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b), light = hi - d / 2; if (d < .12) return '';
+  const hue = (60 * (hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) + 360) % 360;
+  return hue <= 15 || hue >= 340 ? (light < .75 ? 'done' : '') : hue >= 38 && hue <= 70 ? (light >= .65 ? 'wait' : 'ready') : '';
 };
+const status = (c) => c.cancel ? 'cancel' : tone(c.fill.name || c.fill.no) || (/(รับ|ปล่อย|ส่งมอบ)(รถ)?แล้ว/.test(c.note) ? 'done' : c.finance ? 'work' : 'nofin');
+const KINDS = [['done', 'ปล่อยรถแล้ว', '#ff0000'], ['ready', 'มีรถ รอปล่อย', '#ffff00'], ['wait', 'รอรถ รอปล่อย', '#ffe599'], ['work', 'กำลังดำเนินการ', ''], ['nofin', 'ยังไม่ได้ไฟแนนซ์', ''], ['cancel', 'ยกเลิก', '#d9d9d9']];
+const stats = () => { const n = (k) => cars.filter((c) => status(c) === k).length; return [['จองทั้งหมด', cars.length - n('cancel'), ''], ...KINDS.map(([k, name, f]) => [name, n(k), f]).filter(([name, l]) => l || name !== 'ยกเลิก')]; };
 const ink = (e, f) => { if (f) { e.style.background = f; const [r, g, b] = f.slice(1).match(/../g).map((x) => parseInt(x, 16) / 255); if (.3 * r + .59 * g + .11 * b < .25) e.style.color = '#fff'; } return e; };
 const two = (n) => { const i = n.indexOf(' '); return i < 0 ? [h('span', '', n)] : [h('span', '', n.slice(0, i)), ' ', h('span', '', n.slice(i + 1))]; };
 const key = (c) => c.name + c.phone;
 const open = (c) => {
   const name = ink(h('h2', '', c.name), c.fill.name), tel = c.phone.replace(/[^\d+]/g, ''), a = h('a', 'tel', 'โทร ' + c.phone); a.href = 'tel:' + tel; name.id = 'dlgName'; name.tabIndex = -1; name.autofocus = true;
-  const line = ([k, n]) => { const t = h('th', '', n); t.scope = 'row'; return h('tr', '', t, h('td', '', c[k])); }, shut = h('button', 'big', 'ปิด'); shut.type = 'button'; shut.onclick = () => $('#dlg').close();
-  $('#dlg').replaceChildren(name, h('table', '', h('tbody', '', ...COLS.filter(([k]) => c[k] && !['no', 'name', 'phone'].includes(k)).map(line))), tel ? a : '', shut);
+  const line = ([k, n]) => { const t = h('th', '', n); t.scope = 'row'; const [, kind, f] = KINDS.find(([x]) => x === status(c)); return h('tr', '', t, k === 'status' ? ink(h('td', '', kind), f) : h('td', '', c[k])); }, shut = h('button', 'big', 'ปิด'); shut.type = 'button'; shut.onclick = () => $('#dlg').close();
+  $('#dlg').replaceChildren(name, h('table', '', h('tbody', '', line(['status', 'สถานะ']), ...COLS.filter(([k]) => c[k] && !['no', 'name', 'phone'].includes(k)).map(line))), tel ? a : '', shut);
   $('#dlg').showModal(); $('#dlg').scrollTop = 0;
 };
 const fit = () => {
@@ -171,7 +174,7 @@ const draw = () => {
     r.tabIndex = 0; r.onclick = () => open(c); r.onkeydown = (e) => { if (e.key === 'Enter') open(c); }; return r;
   });
   $('#sheet').replaceChildren(h('table', '', h('thead', '', h('tr', '', ...COLS.map(([, n]) => { const e = h('th', '', n); e.scope = 'col'; return e; }))), h('tbody', '', ...body)));
-  $('#stat').replaceChildren(...stats().map(([name, n, f]) => ink(h('div', '', h('b', '', String(n)), name), f)));
+  $('#stat').hidden = !painted; $('#stat').replaceChildren(...stats().map(([name, n, f]) => ink(h('div', '', h('b', '', String(n)), name), f)));
   const live = cars.filter((c) => !c.cancel); $('#sum').textContent = 'รวม ' + live.length + ' คัน  เงินจอง ' + live.reduce((a, c) => a + c.amount, 0).toLocaleString('en-US') + ' บาท';
 };
 
@@ -183,18 +186,18 @@ const load = async () => {
   try {
     const [text, paint] = await Promise.all([get('csv').then((r) => r.text()), get('xlsx').then((r) => r.arrayBuffer()).then(colours).catch(() => null)]);
     const d = read(text, paint), now = new Date(); if (!paint) { const old = new Map(cars.map((c) => [key(c), c.fill])); d.list.forEach((c) => { c.fill = old.get(key(c)) ?? c.fill; }); }
-    const changed = JSON.stringify(d.list) !== JSON.stringify(cars);
+    const before = painted; painted = painted || !!paint; const changed = before !== painted || JSON.stringify(d.list) !== JSON.stringify(cars);
     was = cars.length ? new Map(cars.map((c) => [key(c), JSON.stringify(c)])) : null; cars = d.list;
     $('#title').textContent = document.title = d.title; $('#who').textContent = d.who;
     $('#time').textContent = 'ข้อมูลล่าสุด ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' น.';
-    $('#app').hidden = false; say(''); if (changed || !$('#sheet table')) { draw(); fit(); } was = null;
+    $('#app').hidden = false; say(painted ? '' : 'ดึงสีแถวจากชีตไม่ได้ จึงยังไม่แสดงสรุปตามสี กรุณากด "โหลดข้อมูลใหม่"'); if (changed || !$('#sheet table')) { draw(); fit(); } was = null;
   } catch (e) {
     say(e.message === 'head' ? 'เปิดชีตได้ แต่ไม่พบหัวตาราง "ชื่อ" และ "เบอร์" กรุณาตรวจหัวตารางในชีต' : cars.length ? 'ดึงข้อมูลใหม่ไม่ได้ ตารางนี้เป็นข้อมูลรอบก่อน กรุณาตรวจอินเทอร์เน็ต' : 'เปิดตารางไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วเปิดลิงก์ใหม่ ถ้ายังไม่ได้ แปลว่าชีตอาจปิดแชร์อยู่');
   }
   busy = false; $('#re').disabled = false; $('#re').textContent = 'โหลดข้อมูลใหม่';
 };
 const start = () => {
-  const s = location.hash.slice(1); id = /^[\w-]{25,80}$/.test(s) ? s : ''; cars = []; $('#sheet').replaceChildren(); $('#app').hidden = true; $('#ask').hidden = !!id;
+  const s = location.hash.slice(1); id = /^[\w-]{25,80}$/.test(s) ? s : ''; cars = []; painted = false; $('#sheet').replaceChildren(); $('#app').hidden = true; $('#ask').hidden = !!id;
   say(id ? 'กำลังโหลดข้อมูล รอสักครู่' : ''); load();
 };
 $('#re').onclick = load; $('#size').onclick = () => { large = !large; fit(); $('#pic').scrollLeft = 0; }; $('#dlg').onclick = (e) => { if (e.target === $('#dlg')) $('#dlg').close(); };

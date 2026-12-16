@@ -3,7 +3,8 @@
 Reads SHEET_ID and CHROME from the environment. Only totals are ever written
 or printed: the repository and its logs are public, the customer rows are not.
 """
-import csv, datetime, html, io, os, pathlib, re, subprocess, sys, tempfile, urllib.request
+import colorsys, csv, datetime, html, io, os, pathlib, re, subprocess, sys, tempfile, urllib.request, zipfile
+import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split()
@@ -13,49 +14,96 @@ body{margin:0;width:1200px;height:630px;background:#fff;color:#000;font-family:S
 h1{font-size:62px;line-height:1.55;margin:0;text-align:center;white-space:nowrap}
 .g{display:grid;grid-template-columns:repeat(12,1fr);border:solid #000;border-width:4px 0 0 4px}
 .g div{border:solid #000;border-width:0 4px 4px 0;text-align:center;white-space:nowrap}
-.a{grid-column:span 6;height:236px}.b{height:206px}
-b{display:block;font-size:136px;line-height:1.1}.b b{font-size:104px;line-height:1.2}
-span{display:block;font-size:54px;line-height:1.3}.b span{font-size:46px}.four span{font-size:36px;line-height:1.7}
+.g div{height:221px}
+b{display:block;font-size:118px;line-height:1.15}
+span{display:block;font-size:46px;line-height:1.35}.four span{font-size:36px;line-height:1.7}
 p{margin:4px 0 0;text-align:center;font-size:34px;font-weight:600}'''
 
 
-def read_sheet(sheet_id):
-    url = f'https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv'
+def export(sheet_id, kind):
+    url = f'https://docs.google.com/spreadsheets/d/{sheet_id}/export?format={kind}'
     with urllib.request.urlopen(url, timeout=60) as r:
-        if 'csv' not in r.headers.get('Content-Type', ''):
-            sys.exit('The sheet did not return CSV. Is link sharing still on?')
-        return list(csv.reader(io.StringIO(r.read().decode('utf-8'))))
+        if 'html' in r.headers.get('Content-Type', ''):
+            sys.exit('The sheet could not be read. Is link sharing still on?')
+        return r.read()
 
 
-def count(rows):
+def read_fills(data):
+    """Cell address -> 'rrggbb' for every cell filled with a plain colour."""
+    book = zipfile.ZipFile(io.BytesIO(data))
+    ns = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+    drawing = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
+    scheme = next(ET.fromstring(book.read('xl/theme/theme1.xml')).iter(drawing + 'clrScheme'))
+    theme = [c[0].get('lastClr') or c[0].get('val') for c in scheme]
+    order = [1, 0, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11]
+
+    def rgb(fill):
+        pattern = fill.find(ns + 'patternFill')
+        colour = pattern.find(ns + 'fgColor') if pattern is not None and pattern.get('patternType') == 'solid' else None
+        if colour is None:
+            return ''
+        if colour.get('rgb'):
+            return colour.get('rgb')[-6:].lower()
+        if colour.get('theme') is None:
+            return ''
+        tint = float(colour.get('tint') or 0)
+        base = [int(theme[order[int(colour.get('theme'))]][i:i + 2], 16) for i in (0, 2, 4)]
+        return ''.join(f'{round(v * (1 + tint) if tint < 0 else v + (255 - v) * tint):02x}' for v in base)
+
+    styles = ET.fromstring(book.read('xl/styles.xml'))
+    fills = [rgb(f) for f in styles.find(ns + 'fills')]
+    formats = [fills[int(x.get('fillId') or 0)] for x in styles.find(ns + 'cellXfs')]
+    cells = ET.fromstring(book.read('xl/worksheets/sheet1.xml')).iter(ns + 'c')
+    return {c.get('r'): formats[int(c.get('s') or 0)] for c in cells}
+
+
+def tone(colour):
+    """Same ranges as tone() in index.html."""
+    if not colour:
+        return ''
+    r, g, b = (int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    if max(r, g, b) - min(r, g, b) < .12:
+        return ''
+    hue, light, _ = colorsys.rgb_to_hls(r, g, b)
+    hue *= 360
+    if hue <= 15 or hue >= 340:
+        return 'done' if light < .75 else ''
+    return ('wait' if light >= .65 else 'ready') if 38 <= hue <= 70 else ''
+
+
+def count(rows, fills):
     at = next((i for i, r in enumerate(rows) if any('ชื่อ' in c for c in r) and any('เบอร์' in c for c in r)), None)
     if at is None:
         sys.exit('No header row with "ชื่อ" and "เบอร์" was found.')
     head = [c.strip() for c in rows[at]]
-    n = dict(done=0, date=0, work=0, nofin=0, cancel=0)
-    for row in rows[at + 1:]:
-        def cell(*names):
-            i = next((i for i, c in enumerate(head) if c.startswith(names)), None)
-            return row[i].strip() if i is not None and i < len(row) else ''
+    n = dict(done=0, ready=0, wait=0, work=0, nofin=0, cancel=0)
+    for line, row in enumerate(rows[at + 1:], at + 2):
+        col = lambda name: next((i for i, c in enumerate(head) if c.startswith(name)), None)
+        cell = lambda name: row[col(name)].strip() if col(name) is not None and col(name) < len(row) else ''
+        fill = lambda name: fills.get(f'{chr(65 + col(name))}{line}', '') if col(name) is not None else ''
         if not cell('ชื่อ'):
             continue
+        colour = next((f for f in (fill('ชื่อ'), fill('ลำดับ')) if f not in ('', 'ffffff')), '')
         # Same rules, in the same order, as status() in index.html.
         n['cancel' if cell('ยกเลิก')
-          else 'done' if re.search('(รับ|ปล่อย|ส่งมอบ)(รถ)?แล้ว', cell('หมายเหตุ'))
-          else 'date' if cell('วันที่รับรถ', 'วันรับรถ')
-          else 'work' if cell('อนุมัติ') else 'nofin'] += 1
+          else tone(colour)
+          or ('done' if re.search('(รับ|ปล่อย|ส่งมอบ)(รถ)?แล้ว', cell('หมายเหตุ'))
+              else 'work' if cell('อนุมัติ') else 'nofin')] += 1
     n['all'] = sum(v for k, v in n.items() if k != 'cancel')
     title = next((c for r in rows[:at] for c in r if 'เดือน' in c), '')
     return n, title.split('เดือน')[-1].strip()
 
 
+BOXES = [('all', '#fff', 'จองทั้งหมด'), ('done', '#f00', 'ปล่อยรถแล้ว'), ('ready', '#ff0', 'มีรถ รอปล่อย'),
+         ('wait', '#ffe599', 'รอรถ รอปล่อย'), ('work', '#fff', 'กำลังดำเนินการ'), ('nofin', '#fff', 'ยังไม่ได้ไฟแนนซ์'), ('cancel', '#d9d9d9', 'ยกเลิก')]
+
+
 def draw(n, month, stamp):
-    small = [('date', '#ff0', 'นัดรับรถแล้ว'), ('work', '#fff', 'กำลังดำเนินการ'), ('nofin', '#fff', 'ยังไม่ได้ไฟแนนซ์')]
-    if n['cancel']:
-        small.append(('cancel', '#d9d9d9', 'ยกเลิก'))
-    box = lambda cls, key, bg, name, span: f'<div class="{cls}" style="background:{bg};grid-column:span {span}"><b>{n[key]}</b><span>{name}</span></div>'
-    cells = box('a', 'all', '#fff', 'จองทั้งหมด', 6) + box('a', 'done', '#f00', 'ปล่อยแล้ว', 6)
-    cells += ''.join(box('b four' if len(small) == 4 else 'b', k, bg, name, 12 // len(small)) for k, bg, name in small)
+    shown = [b for b in BOXES if b[0] != 'cancel' or n['cancel']]
+    cells = ''
+    for row in (shown[:3], shown[3:]):
+        for key, bg, name in row:
+            cells += f'<div class="{"four" if len(row) == 4 else ""}" style="background:{bg};grid-column:span {12 // len(row)}"><b>{n[key]}</b><span>{name}</span></div>'
     page = f'<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="{FONT}"><style>{CSS}</style><h1>สรุปยอดจองรถ {html.escape(month)}</h1><div class="g">{cells}</div><p>ข้อมูลวันที่ {stamp} น.</p>'
     out = ROOT / 'preview.png'
     out.unlink(missing_ok=True)
@@ -77,12 +125,13 @@ def tag(page, name, value):
 
 
 def main():
-    n, month = count(read_sheet(os.environ['SHEET_ID']))
+    sheet_id = os.environ['SHEET_ID']
+    rows = list(csv.reader(io.StringIO(export(sheet_id, 'csv').decode('utf-8'))))
+    n, month = count(rows, read_fills(export(sheet_id, 'xlsx')))
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
     day = f'{now.day} {MONTHS[now.month - 1]} {(now.year + 543) % 100}'
     draw(n, month, f'{day} เวลา {now:%H:%M}')
-    text = f"จองทั้งหมด {n['all']} คัน ปล่อยแล้ว {n['done']} นัดรับรถแล้ว {n['date']} กำลังดำเนินการ {n['work']} ยังไม่ได้ไฟแนนซ์ {n['nofin']}"
-    text += (f" ยกเลิก {n['cancel']}" if n['cancel'] else '') + f' (ข้อมูล {day})'
+    text = ' · '.join(f'{name} {n[key]}' for key, _, name in BOXES if key != 'cancel' or n['cancel']) + f' (ข้อมูล {day})'
     index = ROOT / 'index.html'
     page = index.read_text(encoding='utf-8')
     page = tag(page, 'og:description', text)
